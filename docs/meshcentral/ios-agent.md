@@ -62,9 +62,46 @@ broadcasts can continue while you switch apps or return to the Home Screen.
 Use the iOS broadcast controls to stop sharing. In the app's session list, swipe
 left on a request to decline it or on an active session to disconnect.
 
+In Mesh Agent 1.0.7, tap **Start Screen Sharing** on the pending desktop
+request to open the iOS broadcast picker. Tap **Start Broadcast** in the picker
+and wait for the countdown. For help, expand **How to share your screen** below
+the request. Swipe between the three illustrated steps or use the navigation
+buttons.
+
 Use the file session in a supported MeshCentral client for uploads and downloads.
 If transfers fail or file dates look wrong in the web interface, update Mesh Agent
 to 1.0.5 or later before troubleshooting.
+
+### Configure the iOS screen-sharing wait
+
+On MeshCentral servers with the iOS screen-sharing wait feature, the standard
+desktop relay gives the user 60 seconds to start the broadcast. The web
+interface shows **Waiting for the user to start screen sharing** with a
+**Cancel** button. Mesh Agent 1.0.7 clears the pending request on the device
+when the operator cancels or the wait expires. Earlier app versions can use
+the longer wait. If an earlier version still shows an expired request,
+decline it before trying again.
+
+To change the wait, merge `iosDesktopHoldSeconds` into your server's
+`config.json`. A domain value overrides the server-wide value for that
+tenant. Valid values are whole numbers from 15 to 300. If neither setting
+is supplied, the wait is 60 seconds.
+
+```json
+{
+  "settings": {
+    "iosDesktopHoldSeconds": 60
+  },
+  "domains": {
+    "field-support": {
+      "iosDesktopHoldSeconds": 90
+    }
+  }
+}
+```
+
+In this example, `field-support` has a 90-second wait and other domains
+inherit 60 seconds. Restart MeshCentral after changing the configuration.
 
 ## Push notifications and two-factor authentication
 
@@ -118,6 +155,7 @@ types shown below. The values in the example are not defaults.
 | `AutoAcceptSessions` | Boolean | Whether the app automatically accepts incoming session requests. |
 | `AllowScreenSessions` | Boolean | Whether the app allows screen sharing sessions. |
 | `AllowFileSessions` | Boolean | Whether the app allows file sessions. |
+| `ShowScreenSharingGuideOnLaunch` | Boolean | Shows the full-screen screen-sharing guide at launch when set to `true`. Available in Mesh Agent 1.0.7 and later. Defaults to `false`. |
 
 Example managed app configuration dictionary:
 
@@ -135,6 +173,8 @@ Example managed app configuration dictionary:
     <true/>
     <key>AllowFileSessions</key>
     <true/>
+    <key>ShowScreenSharingGuideOnLaunch</key>
+    <true/>
 </dict>
 ```
 
@@ -143,9 +183,16 @@ your MeshCentral invitation. Do not share the real value publicly. Keep
 `AutoAcceptSessions` off if your organisation requires manual approval. These
 settings do not remove iOS screen broadcast requirements.
 
+With `ShowScreenSharingGuideOnLaunch` set to `true`, users can learn the
+steps on a fresh launch before a support session is requested. The guide
+appears when screen sharing is allowed and can be dismissed. An incoming
+screen-share request closes it so the user can respond. Set the key to
+`false` or omit it to keep the guide available on demand below pending
+requests.
+
 Verify that the app connects to the intended server and device group, shows the
-managed name, and enforces the requested session settings on a test device
-before deploying more widely.
+managed name, and applies the session and launch guide settings on a test
+device before deploying more widely.
 
 ## Troubleshooting
 
@@ -206,8 +253,17 @@ Do not post decrypted logs.
 ## Release history
 
 Versions 1.0.0 through 1.0.5 are summarised from the
-[App Store version history][release-history]. The 1.0.6 notes were supplied by
-the app developer.
+[App Store version history][release-history].
+
+### 1.0.7
+
+- Open the native iOS broadcast picker directly from **Start Screen Sharing**.
+- Swipe through a three-step guide from **How to share your screen** on a
+  pending desktop request.
+- Use `ShowScreenSharingGuideOnLaunch` to show a full-screen guide on managed
+  devices before a request arrives.
+- Clear pending screen-share requests when an updated MeshCentral server
+  reports cancellation or expiry.
 
 ### 1.0.6
 
